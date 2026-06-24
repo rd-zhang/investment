@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<title>放宽规则对比</title>
+<style>
+body{font-family:system-ui,sans-serif;padding:24px;background:#f4f6f9}
+.card{background:#fff;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left}
+th{background:#f8fafc}
+.best{border-left:4px solid #00CC96;padding-left:12px;background:#f0fdf4}
+</style></head><body>
+<h1>策略放宽规则对比（2016–2026）</h1>
+<div class="card best">
+<h2>推荐：② 2日窗口：2天内分别出现 VIX≥28 与日跌≤-2%</h2>
+<p>2026-03：✅ 捕捉 (+9.7%) · sleeve 年化 9.0% · 
+回撤 -15.1% · 3.6 次/年</p>
+</div>
+<div class="card">
+<table>
+<thead><tr>
+<th>规则方案</th><th>2026-03</th><th>sleeve年化</th><th>sleeve总收益</th>
+<th>sleeve回撤</th><th>战术胜率</th><th>次/年</th><th>战术轮</th><th>补仓</th><th>得分</th>
+</tr></thead>
+<tbody><tr style='background:#ecfdf5'><td>② 2日窗口：2天内分别出现 VIX≥28 与日跌≤-2%</td><td>✅ 捕捉 (+9.7%)</td><td>9.0%</td><td>146%</td><td>-15.1%</td><td>100%</td><td>3.6</td><td>8</td><td>3</td><td>36.0</td></tr><tr><td>③ 去掉日跌：VIX≥28 + 20日回撤≥6%</td><td>✅ 捕捉 (+9.7%)</td><td>9.0%</td><td>146%</td><td>-15.1%</td><td>100%</td><td>3.6</td><td>8</td><td>3</td><td>36.0</td></tr><tr><td>① 阈值放宽：VIX≥27，日跌≤-1.5%</td><td>✅ 捕捉 (+6.5%)</td><td>8.8%</td><td>142%</td><td>-15.8%</td><td>100%</td><td>3.6</td><td>8</td><td>3</td><td>35.6</td></tr><tr><td>⑦ ①+②：阈值放宽 + 2日窗口</td><td>✅ 捕捉 (+6.5%)</td><td>8.8%</td><td>142%</td><td>-15.8%</td><td>100%</td><td>3.6</td><td>8</td><td>3</td><td>35.6</td></tr><tr><td>④ ③+降VIX：VIX≥27 + 20日回撤≥6%（无日跌）</td><td>✅ 捕捉 (+6.5%)</td><td>8.8%</td><td>142%</td><td>-15.8%</td><td>100%</td><td>3.6</td><td>8</td><td>3</td><td>35.6</td></tr><tr><td>⑩ ⑨+②：综合 + 2日窗口</td><td>✅ 捕捉 (+6.5%)</td><td>8.9%</td><td>143%</td><td>-15.6%</td><td>92%</td><td>4.4</td><td>12</td><td>3</td><td>35.0</td></tr><tr><td>⑨ 综合：④+⑤+⑥（推荐候选）</td><td>✅ 捕捉 (+6.5%)</td><td>8.9%</td><td>143%</td><td>-15.6%</td><td>92%</td><td>4.4</td><td>12</td><td>3</td><td>35.0</td></tr><tr><td>⑧ ④+⑥：VIX27+回撤 + 均线下可买</td><td>✅ 捕捉 (+6.5%)</td><td>8.9%</td><td>143%</td><td>-15.7%</td><td>92%</td><td>4.4</td><td>12</td><td>3</td><td>35.0</td></tr><tr><td>⑤ 指数补仓：看 NASDAQ 60日高点回撤（非 sleeve）</td><td>❌ 未捕捉</td><td>8.8%</td><td>142%</td><td>-15.1%</td><td>100%</td><td>3.3</td><td>6</td><td>3</td><td>20.7</td></tr><tr><td>当前规则（基准）</td><td>❌ 未捕捉</td><td>8.8%</td><td>141%</td><td>-15.1%</td><td>100%</td><td>3.3</td><td>6</td><td>3</td><td>20.6</td></tr><tr><td>⑥ 均线下方允许战术抄底</td><td>❌ 未捕捉</td><td>9.0%</td><td>146%</td><td>-14.9%</td><td>90%</td><td>4.0</td><td>10</td><td>3</td><td>20.3</td></tr></tbody>
+</table>
+<p style="color:#666;font-size:.85rem">得分综合考虑 sleeve 收益、回撤、2026-03 是否捕捉、交易频率。绿色行为推荐方案。</p>
+</div>
+<div class="card">
+<h3>各放宽项说明</h3>
+<ul>
+<li><b>① 阈值放宽</b>：VIX 28→27，日跌 -2%→-1.5%，解决 3/27 差 0.07% 的问题</li>
+<li><b>② 2日窗口</b>：2 天内分别出现高 VIX 和大跌即可，解决 3/26+3/27 拆分问题</li>
+<li><b>③④ 去掉日跌</b>：VIX+20日回撤即买，不要求当天暴跌</li>
+<li><b>⑤ 指数补仓</b>：按 NASDAQ 60日高点回撤补仓，sleeve 空仓时也能打弹药</li>
+<li><b>⑥ 均线下可战术买</b>：跌破 MA200 仍允许 panic 战术仓（核心仓仍遵守 MA200）</li>
+</ul>
+</div>
+</body></html>

@@ -1,0 +1,10 @@
+name: panic_strategy
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pandas>=2.0
+  - numpy>=1.24
+  - matplotlib>=3.7
+  - plotly>=6.0
