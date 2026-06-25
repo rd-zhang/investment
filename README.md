@@ -20,7 +20,7 @@
 | 周期底手动 | `cycle_bottom` | 平时空仓，仅周期深跌分批买入 |
 | 买入持有 | `buy_hold` | 基准对比 |
 
-策略逻辑集中在 [`strategy_modes.py`](strategy_modes.py)，各标的推荐策略见 `ASSET_SPECS`。
+策略逻辑集中在 [`src/panic_strategy/strategy_modes.py`](src/panic_strategy/strategy_modes.py)，各标的推荐策略见 `ASSET_SPECS`。
 
 ## 快速开始
 
@@ -39,35 +39,32 @@ conda env create -f environment.yml
 conda activate panic_strategy
 ```
 
-依赖：`pandas`、`numpy`、`matplotlib`、`plotly`。下载 A 股数据时需额外安装 `akshare`：
-
-```bash
-pip install akshare
-```
+依赖：`pandas`、`numpy`、`matplotlib`、`plotly`、`akshare`。
 
 ### 更新数据
 
 ```bash
-python download_data.py
+python scripts/download_data.py
 ```
 
 ### 运行回测与生成报告
 
 ```bash
 # 多策略模式对比报告（16 标的）
-python generate_strategy_modes_report.py
+python scripts/generate_multi_asset_strategy_modes_report.py
 
 # 可打印交易执行清单
-python generate_execution_checklist.py
+python scripts/generate_multi_asset_execution_checklist.py
 
 # 控制台摘要
-python strategy_modes.py
+PYTHONPATH=src python -m panic_strategy.strategy_modes
 
 # 其他报告
-python generate_visualization.py          # → report/strategy_report.html
-python generate_portfolio_report.py       # → report/portfolio_report.html
-python compare_relaxed_rules.py           # → report/rule_comparison.html
-python generate_multi_asset_report.py     # → report/multi_asset_report.html
+python scripts/experiments/generate_nasdaq_dual_signal_report.py                  # → report/experiments/nasdaq_dual_signal_report.html
+python scripts/experiments/generate_nasdaq_portfolio_allocation_report.py        # → report/experiments/nasdaq_portfolio_allocation_report.html
+python scripts/experiments/compare_nasdaq_relaxed_entry_rules.py                # → report/experiments/nasdaq_relaxed_entry_rules_comparison.html
+python scripts/experiments/generate_four_etf_panic_weight_report.py             # → report/experiments/four_etf_panic_weight_report.html
+python scripts/generate_global_asset_holding_period_heatmap_report.py           # → report/global_asset_holding_period_heatmap_report.html
 ```
 
 报告输出到 [`report/`](report/) 目录，浏览器直接打开 HTML 文件即可。
@@ -78,16 +75,11 @@ python generate_multi_asset_report.py     # → report/multi_asset_report.html
 my_panic_strategy/
 ├── historical_data/          # 历史 OHLCV CSV（UTF-8-BOM）
 ├── report/                   # 生成的 HTML 报告
-├── backtest_panic_strategy.py    # NASDAQ + VIX 单策略回测
-├── strategy_engine.py            # 数据加载、双信号恐慌买卖
-├── portfolio_strategy.py         # 组合引擎（核心仓 + 战术仓 + DCA）
-├── multi_asset_engine.py         # 多资产 ETF 回测
-├── strategy_modes.py             # 多策略引擎与标的配置
-├── download_data.py              # A 股/ETF 数据下载
-├── generate_*.py                 # 报告生成脚本
-├── compare_relaxed_rules.py      # 规则变体对比
+├── src/panic_strategy/       # 核心策略与回测引擎
+├── scripts/                  # 数据下载、报告生成、规则对比脚本
+├── docs/                     # 文件索引与 AI 交接文档
 ├── environment.yml
-└── 文件说明.md                   # 详细文件索引（中文）
+└── README.md
 ```
 
 ## 架构示意
@@ -99,7 +91,7 @@ strategy_engine / portfolio_strategy / backtest_panic_strategy
         ↓
 multi_asset_engine / strategy_modes
         ↓
-generate_*.py  →  report/*.html
+scripts/generate_*.py  →  report/*.html
 ```
 
 ## 覆盖标的
@@ -111,7 +103,7 @@ generate_*.py  →  report/*.html
 | 高 Beta / 成长 | 宁德时代、比亚迪、东方财富 |
 | 新消费 | 东鹏饮料、珀莱雅 |
 
-完整列表与数据文件对应关系见 [`文件说明.md`](文件说明.md)。
+完整列表与数据文件对应关系见 [`docs/文件说明.md`](docs/文件说明.md)。
 
 ## 免责声明
 

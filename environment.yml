@@ -8,3 +8,6 @@ dependencies:
   - numpy>=1.24
   - matplotlib>=3.7
   - plotly>=6.0
+  - pip
+  - pip:
+      - akshare
