@@ -133,6 +133,89 @@
   <tr><td>国投白银LOF (161226)</td><td>4·高波黄金坑短线</td><td>-74.5%</td><td>-40.9%</td><td>59.5%</td><td>2.6% / -77.0%</td></tr><tr><td>新金路 (000510)</td><td>5·强周期大波段</td><td>-66.9%</td><td>-42.4%</td><td>71.5%</td><td>3.8% / -83.2%</td></tr><tr><td>零跑汽车 (09863)</td><td>4·高波黄金坑短线</td><td>-64.3%</td><td>-35.1%</td><td>28.6%</td><td>-4.6% / -64.7%</td></tr><tr><td>名创优品 (09896)</td><td>4·高波黄金坑短线</td><td>-56.3%</td><td>-24.4%</td><td>29.8%</td><td>13.7% / -64.5%</td></tr><tr><td>创业板ETF (159915)</td><td>1·核心底仓 + 恐慌加仓</td><td>-46.4%</td><td>-29.4%</td><td>49.2%</td><td>4.3% / -69.6%</td></tr><tr><td>潍柴动力 (000338)</td><td>5·强周期大波段</td><td>-44.6%</td><td>-22.5%</td><td>48.4%</td><td>11.9% / -62.5%</td></tr><tr><td>紫金矿业 (601899)</td><td>5·强周期大波段</td><td>-40.5%</td><td>-20.0%</td><td>66.9%</td><td>20.0% / -61.4%</td></tr><tr><td>黄金ETF (518880)</td><td>1·核心底仓 + 恐慌加仓</td><td>-35.2%</td><td>-16.3%</td><td>68.8%</td><td>10.2% / -39.8%</td></tr><tr><td>化工ETF鹏华 (159870)</td><td>5·强周期大波段</td><td>-33.2%</td><td>-19.5%</td><td>68.2%</td><td>-6.9% / -59.7%</td></tr><tr><td>中国石化 (600028)</td><td>5·强周期大波段</td><td>-25.3%</td><td>3.0%</td><td>-1.2%</td><td>3.8% / -49.1%</td></tr><tr><td>实物黄金(现货参考) (XAU)</td><td>6·极端避险（实物黄金）</td><td>-24.9%</td><td>-5.6%</td><td>6.7%</td><td>11.2% / -25.0%</td></tr><tr><td>山西汾酒 (600809)</td><td>2·成长/消费：低底仓 + 高抛低吸</td><td>-22.2%</td><td>15.1%</td><td>92.6%</td><td>21.7% / -69.6%</td></tr><tr><td>牧原股份 (002714)</td><td>5·强周期大波段</td><td>-22.0%</td><td>4.3%</td><td>59.3%</td><td>28.6% / -63.7%</td></tr><tr><td>养殖ETF (159865)</td><td>5·强周期大波段</td><td>-20.7%</td><td>-5.0%</td><td>78.9%</td><td>-9.4% / -50.4%</td></tr>
 </table>
 
+<h2>五、美元加息 / 降息周期对策略的影响与调节规则</h2>
+<div class="summary-box">
+  <b>宏观背景（基于 1982~2026 美联储 20 轮周期实测）</b>：2026-09-17 美联储已开启新一轮加息（<code>3.75% → 4.00%</code>）。历史统计显示并非“降息必涨、加息必跌”：<b>危机型急降息</b>（2001~2003、2007~2008、2019~2020）期间标普分别跌 <code>-27.6% / -39.9% / -19.2%</code>；<b>预防式降息</b>与<b>经济扩张期加息</b>多录得正收益。
+</div>
+<table>
+  <tr><th>策略 / 资产类别</th><th>受美元利率影响程度</th><th>美元加息周期动作（如当前）</th><th>美元降息周期动作</th></tr>
+  <tr><td>第6类·实物黄金 / 第5类·国内强周期 / S11·股债再平衡</td><td><b>低 / 几乎不受影响</b></td><td>按原有纪律机械执行（看国内产能与再平衡比例）</td><td>按原有纪律机械执行</td></tr>
+  <tr><td>S01 / S09·VIX 恐慌抄底信号</td><td><b>低（跨周期有效）</b></td><td>VIX≥27 / &gt;35 触发后仍可分批接，注意拉长分批间距</td><td>危机式急降息切忌首日梭哈，必须拆成多笔越跌越买 DCA</td></tr>
+  <tr><td>第1类·美股核心 &amp; 成长 / 第2类·港股与消费 / S12·159915</td><td><b>高（估值与流动性敏感）</b></td><td>左侧档位后移至 <code>-18%~-35%</code>；反弹至 <code>MA200×1.12~1.15</code> 或比值 <code>&gt;0.60</code> 早兑现一半；子弹占比保持 ≥12%</td><td>预防式降息可让利润奔跑（如比值清仓线放宽至 <code>0.65~0.70</code>），逐步切回长久期成长与黄金</td></tr>
+</table>
+
+<h2>六、不同操作类别推荐的技术指标矩阵（不混用同一套指标）</h2>
+<div id="indicator-guide-chart" style="height:880px; width:100%;"></div>
+<script>
+if (document.getElementById("indicator-guide-chart")) {
+  var xInd = [1,2,3,4,5,6,7,8,9,10,11,12];
+  var indTraces = [
+    {x:xInd, y:[16,18,22,29,36,25,19,17,21,28,23,18], mode:"lines+markers", line:{color:"#2563eb",width:2}, name:"恐慌指标(VIX)", xaxis:"x", yaxis:"y"},
+    {x:xInd, y:[5,-6,-16,-27,-36,-22,-8,8,22,12,-5,-18], mode:"lines+markers", line:{color:"#16a34a",width:2}, name:"回撤/年线偏离(%)", xaxis:"x2", yaxis:"y2"},
+    {x:xInd, y:[55,25,6,38,65,93,72,42,8,48,88,60], mode:"lines+markers", line:{color:"#0891b2",width:2}, name:"BB %B (%)", xaxis:"x3", yaxis:"y3"},
+    {x:xInd, y:[-10,-22,-35,-48,-56,-42,-30,-18,-28,-40,-52,-36], mode:"lines+markers", line:{color:"#f59e0b",width:2}, name:"360日回撤(%)", xaxis:"x4", yaxis:"y4"},
+    {x:xInd, y:[10,-15,-36,-47,-57,-40,-18,5,28,42,18,-12], mode:"lines+markers", line:{color:"#dc2626",width:2}, name:"周期位置(%)", xaxis:"x5", yaxis:"y5"},
+    {x:xInd, y:[10.0,10.4,9.8,8.5,10.0,10.6,11.2,10.2,9.6,8.4,10.0,10.5], mode:"lines+markers", line:{color:"#eab308",width:2}, name:"实物黄金占比(%)", xaxis:"x6", yaxis:"y6"}
+  ];
+  var indLayout = {
+    template:"plotly_white",
+    title:{text:"六大类资产技术指标与买卖触发带示意图（一类一策，不混用）", x:0.05},
+    height:880, showlegend:false, margin:{t:75,b:40,l:60,r:30},
+    xaxis:{domain:[0,0.455], anchor:"y"}, yaxis:{domain:[0.72,1.0], anchor:"x", title:{text:"VIX"}, range:[10,42]},
+    xaxis2:{domain:[0.545,1.0], anchor:"y2"}, yaxis2:{domain:[0.72,1.0], anchor:"x2", title:{text:"回撤/乖离%"}, range:[-45,32]},
+    xaxis3:{domain:[0,0.455], anchor:"y3"}, yaxis3:{domain:[0.36,0.64], anchor:"x3", title:{text:"%B (%)"}, range:[-5,110]},
+    xaxis4:{domain:[0.545,1.0], anchor:"y4"}, yaxis4:{domain:[0.36,0.64], anchor:"x4", title:{text:"360日回撤%"}, range:[-65,5]},
+    xaxis5:{domain:[0,0.455], anchor:"y5"}, yaxis5:{domain:[0.0,0.28], anchor:"x5", title:{text:"周期回撤/收益%"}, range:[-65,52]},
+    xaxis6:{domain:[0.545,1.0], anchor:"y6"}, yaxis6:{domain:[0.0,0.28], anchor:"x6", title:{text:"配置占比%"}, range:[7,12.5]},
+    annotations:[
+      {text:"1·核心底仓：VIX恐慌/MA250乖离 & 159915比值", x:0.227, y:1.01, xref:"paper", yref:"paper", showarrow:false, font:{size:13}},
+      {text:"2·成长消费：180日回撤分档 & MA200×1.20减仓", x:0.772, y:1.01, xref:"paper", yref:"paper", showarrow:false, font:{size:13}},
+      {text:"3·估值波段：布林带 BB(20,2) %B 高抛低吸", x:0.227, y:0.65, xref:"paper", yref:"paper", showarrow:false, font:{size:13}},
+      {text:"4·高波黄金坑：-45%以下空仓禁区与快进快出", x:0.772, y:0.65, xref:"paper", yref:"paper", showarrow:false, font:{size:13}},
+      {text:"5·强周期大波段：产业景气 + 3档深跌 + MA120清仓", x:0.227, y:0.29, xref:"paper", yref:"paper", showarrow:false, font:{size:13}},
+      {text:"6·实物黄金：10% 恒定比例与大回撤补足", x:0.772, y:0.29, xref:"paper", yref:"paper", showarrow:false, font:{size:13}},
+      {text:"买: VIX≥27 / 比值<0.40", x:1, y:27, xref:"x", yref:"y", xanchor:"left", yanchor:"bottom", showarrow:false, font:{size:10,color:"#16a34a"}},
+      {text:"卖战术: VIX≤22 / 比值>0.65", x:1, y:22, xref:"x", yref:"y", xanchor:"left", yanchor:"top", showarrow:false, font:{size:10,color:"#dc2626"}},
+      {text:"减至30~40%底仓 (+20%)", x:1, y:20, xref:"x2", yref:"y2", xanchor:"left", yanchor:"bottom", showarrow:false, font:{size:10,color:"#dc2626"}},
+      {text:"加仓1档 (-15%) / 3档 (-35%)", x:1, y:-35, xref:"x2", yref:"y2", xanchor:"left", yanchor:"top", showarrow:false, font:{size:10,color:"#1d4ed8"}},
+      {text:"波段卖: %B>90% (上轨)", x:1, y:90, xref:"x3", yref:"y3", xanchor:"left", yanchor:"bottom", showarrow:false, font:{size:10,color:"#dc2626"}},
+      {text:"波段买: %B<10% (下轨)", x:1, y:10, xref:"x3", yref:"y3", xanchor:"left", yanchor:"bottom", showarrow:false, font:{size:10,color:"#16a34a"}},
+      {text:"快出: +15~25%或MA60止盈", x:1, y:-25, xref:"x4", yref:"y4", xanchor:"left", yanchor:"bottom", showarrow:false, font:{size:10,color:"#dc2626"}},
+      {text:"买: ≤-45%且缩量企稳(上方空仓)", x:1, y:-45, xref:"x4", yref:"y4", xanchor:"left", yanchor:"top", showarrow:false, font:{size:10,color:"#16a34a"}},
+      {text:"清仓: 站上MA120且盈利≥35%", x:1, y:35, xref:"x5", yref:"y5", xanchor:"left", yanchor:"bottom", showarrow:false, font:{size:10,color:"#dc2626"}},
+      {text:"建仓区: -35% / -45% / -55%", x:1, y:-35, xref:"x5", yref:"y5", xanchor:"left", yanchor:"top", showarrow:false, font:{size:10,color:"#16a34a"}},
+      {text:"目标恒定占比 10%", x:1, y:10, xref:"x6", yref:"y6", xanchor:"left", yanchor:"bottom", showarrow:false, font:{size:10,color:"#64748b"}},
+      {text:"大回撤-15%+时补足至10%", x:1, y:8.5, xref:"x6", yref:"y6", xanchor:"left", yanchor:"top", showarrow:false, font:{size:10,color:"#16a34a"}}
+    ],
+    shapes:[
+      {type:"line", xref:"x domain", yref:"y", x0:0, x1:1, y0:27, y1:27, line:{color:"#16a34a",dash:"dash"}},
+      {type:"line", xref:"x domain", yref:"y", x0:0, x1:1, y0:22, y1:22, line:{color:"#dc2626",dash:"dot"}},
+      {type:"line", xref:"x2 domain", yref:"y2", x0:0, x1:1, y0:20, y1:20, line:{color:"#dc2626",dash:"dash"}},
+      {type:"line", xref:"x2 domain", yref:"y2", x0:0, x1:1, y0:-15, y1:-15, line:{color:"#2563eb",dash:"dot"}},
+      {type:"line", xref:"x2 domain", yref:"y2", x0:0, x1:1, y0:-35, y1:-35, line:{color:"#1d4ed8",dash:"dash"}},
+      {type:"line", xref:"x3 domain", yref:"y3", x0:0, x1:1, y0:90, y1:90, line:{color:"#dc2626",dash:"dash"}},
+      {type:"line", xref:"x3 domain", yref:"y3", x0:0, x1:1, y0:10, y1:10, line:{color:"#16a34a",dash:"dash"}},
+      {type:"line", xref:"x4 domain", yref:"y4", x0:0, x1:1, y0:-45, y1:-45, line:{color:"#16a34a",dash:"dash"}},
+      {type:"line", xref:"x4 domain", yref:"y4", x0:0, x1:1, y0:-25, y1:-25, line:{color:"#dc2626",dash:"dot"}},
+      {type:"line", xref:"x5 domain", yref:"y5", x0:0, x1:1, y0:-35, y1:-35, line:{color:"#16a34a",dash:"dot"}},
+      {type:"line", xref:"x5 domain", yref:"y5", x0:0, x1:1, y0:35, y1:35, line:{color:"#dc2626",dash:"dash"}},
+      {type:"line", xref:"x6 domain", yref:"y6", x0:0, x1:1, y0:10, y1:10, line:{color:"#64748b",dash:"dot"}},
+      {type:"line", xref:"x6 domain", yref:"y6", x0:0, x1:1, y0:8.5, y1:8.5, line:{color:"#16a34a",dash:"dash"}}
+    ]
+  };
+  Plotly.newPlot("indicator-guide-chart", indTraces, indLayout, {responsive:true});
+}
+</script>
+<table>
+  <tr><th>操作类别</th><th>核心看什么指标</th><th>为什么不看其他指标</th></tr>
+  <tr><td><b>1 · 核心底仓 + 恐慌加仓</b></td><td>美股：<code>VIX + MA200 + 20日回撤</code><br>高股息：<code>MA250乖离率 + 120日回撤 + 股息率</code><br>159915：<code>创业板/中证红利比值</code></td><td>不用短线 KDJ/RSI 指导底仓，避免牛市震荡洗盘下车</td></tr>
+  <tr><td><b>2 · 成长/消费高抛低吸</b></td><td><code>180日/360日高点回撤</code> + <code>MA200/MA250 乖离率</code></td><td>长趋势牛股容易 RSI 长期超买钝化，必须靠大级别回撤与年线乖离做锚</td></tr>
+  <tr><td><b>3 · 低斜率估值波段</b></td><td><code>布林带 BB(20,2) %B</code> + <code>120日回撤</code> + <code>PB/PE分位</code></td><td>震荡区间内布林带下轨（%B&lt;10%）与上轨（%B&gt;90%）胜率最高</td></tr>
+  <tr><td><b>4 · 高波黄金坑短线</b></td><td><code>360日回撤(≤-45%)</code> + <code>BB(20,2)下轨</code> + <code>量能(放量杀跌→缩量止跌)</code> + <code>MA60压力</code></td><td>单看均线金叉会严重滞后，必须结合恐慌量能与 LOF 溢价率快进快出</td></tr>
+  <tr><td><b>5 · 强周期大波段</b></td><td><b>产业景气指标为主</b>（猪价/化工价/PB分位），技术面仅看 <code>360日回撤</code> 与 <code>MA120拐头</code></td><td>周期下行初期均线/布林带会反复发出假买点，必须等产业去产能信号</td></tr>
+  <tr><td><b>6 · 极端避险（实物黄金）</b></td><td>仅看 <code>10% 目标配置比例</code> 与大级别 <code>-15%+</code> 回撤补足</td><td>脱离短期技术波动，不对冲短期噪音</td></tr>
+</table>
+
 <p style="color:#64748b; font-size:12.5px; margin-top:28px;">免责声明：本报告基于历史后复权数据统计生成，仅作个人投资研究与纪律管理参考，不构成任何投资建议。</p>
 </body>
 </html>

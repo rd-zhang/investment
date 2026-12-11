@@ -411,11 +411,83 @@ def build_position_fig(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
+def build_indicator_guide_fig() -> go.Figure:
+    """3x2 visual playbook showing the exact indicator zones & triggers for all 6 asset buckets."""
+    fig = make_subplots(
+        rows=3,
+        cols=2,
+        vertical_spacing=0.13,
+        horizontal_spacing=0.09,
+        subplot_titles=(
+            "1·核心底仓：VIX恐慌/MA250乖离 & 159915比值",
+            "2·成长消费：180日回撤分档 & MA200×1.20减仓",
+            "3·估值波段：布林带 BB(20,2) %B 高抛低吸",
+            "4·高波黄金坑：-45%以下空仓禁区与快进快出",
+            "5·强周期大波段：产业景气 + 3档深跌 + MA120清仓",
+            "6·实物黄金：10% 恒定比例与大回撤补足",
+        ),
+    )
+
+    x = list(range(1, 13))
+    # 1. Core: VIX / Ratio schematic
+    vix_curve = [16, 18, 22, 29, 36, 25, 19, 17, 21, 28, 23, 18]
+    fig.add_trace(go.Scatter(x=x, y=vix_curve, mode="lines+markers", line=dict(color="#2563eb", width=2), name="恐慌指标(VIX)", showlegend=False), row=1, col=1)
+    fig.add_hline(y=27, line_dash="dash", line_color="#16a34a", annotation_text="买: VIX≥27 / 比值<0.40", row=1, col=1)
+    fig.add_hline(y=22, line_dash="dot", line_color="#dc2626", annotation_text="卖战术: VIX≤22 / 比值>0.65", row=1, col=1)
+
+    # 2. Growth swing: Drawdown & MA200 bias
+    dd_curve = [5, -6, -16, -27, -36, -22, -8, 8, 22, 12, -5, -18]
+    fig.add_trace(go.Scatter(x=x, y=dd_curve, mode="lines+markers", line=dict(color="#16a34a", width=2), name="相对高点/年线偏离(%)", showlegend=False), row=1, col=2)
+    fig.add_hline(y=20, line_dash="dash", line_color="#dc2626", annotation_text="减至30~40%底仓 (+20%)", row=1, col=2)
+    fig.add_hline(y=-15, line_dash="dot", line_color="#2563eb", annotation_text="加仓1档 (-15%)", row=1, col=2)
+    fig.add_hline(y=-35, line_dash="dash", line_color="#1d4ed8", annotation_text="重仓3档 (-35%)", row=1, col=2)
+
+    # 3. Value band: Bollinger %B
+    pct_b_curve = [55, 25, 6, 38, 65, 93, 72, 42, 8, 48, 88, 60]
+    fig.add_trace(go.Scatter(x=x, y=pct_b_curve, mode="lines+markers", line=dict(color="#0891b2", width=2), name="BB %B (%)", showlegend=False), row=2, col=1)
+    fig.add_hline(y=90, line_dash="dash", line_color="#dc2626", annotation_text="波段卖: %B>90% (上轨)", row=2, col=1)
+    fig.add_hline(y=10, line_dash="dash", line_color="#16a34a", annotation_text="波段买: %B<10% (下轨)", row=2, col=1)
+
+    # 4. Golden pit: -45% threshold + quick exit
+    pit_curve = [-10, -22, -35, -48, -56, -42, -30, -18, -28, -40, -52, -36]
+    fig.add_trace(go.Scatter(x=x, y=pit_curve, mode="lines+markers", line=dict(color="#f59e0b", width=2), name="360日回撤(%)", showlegend=False), row=2, col=2)
+    fig.add_hline(y=-45, line_dash="dash", line_color="#16a34a", annotation_text="买: ≤-45%且缩量企稳(上方100%空仓)", row=2, col=2)
+    fig.add_hline(y=-25, line_dash="dot", line_color="#dc2626", annotation_text="快出: +15~25%或MA60止盈", row=2, col=2)
+
+    # 5. Cycle: 3-4y cycle drawdown & MA120 exit
+    cyc_curve = [10, -15, -36, -47, -57, -40, -18, 5, 28, 42, 18, -12]
+    fig.add_trace(go.Scatter(x=x, y=cyc_curve, mode="lines+markers", line=dict(color="#dc2626", width=2), name="周期位置(%)", showlegend=False), row=3, col=1)
+    fig.add_hline(y=-35, line_dash="dot", line_color="#16a34a", annotation_text="建仓区: -35% / -45% / -55%", row=3, col=1)
+    fig.add_hline(y=35, line_dash="dash", line_color="#dc2626", annotation_text="清仓: 站上MA120且盈利≥35%", row=3, col=1)
+
+    # 6. Physical gold: 10% target & -15% top-up
+    gold_alloc = [10.0, 10.4, 9.8, 8.5, 10.0, 10.6, 11.2, 10.2, 9.6, 8.4, 10.0, 10.5]
+    fig.add_trace(go.Scatter(x=x, y=gold_alloc, mode="lines+markers", line=dict(color="#eab308", width=2), name="实物黄金占比(%)", showlegend=False), row=3, col=2)
+    fig.add_hline(y=10, line_dash="dot", line_color="#64748b", annotation_text="目标恒定占比 10%", row=3, col=2)
+    fig.add_hline(y=8.5, line_dash="dash", line_color="#16a34a", annotation_text="大回撤-15%+时补足至10%", row=3, col=2)
+
+    fig.update_yaxes(title_text="VIX", range=[10, 42], row=1, col=1)
+    fig.update_yaxes(title_text="回撤/乖离%", range=[-45, 32], row=1, col=2)
+    fig.update_yaxes(title_text="%B (%)", range=[-5, 110], row=2, col=1)
+    fig.update_yaxes(title_text="360日回撤%", range=[-65, 5], row=2, col=2)
+    fig.update_yaxes(title_text="周期回撤/收益%", range=[-65, 52], row=3, col=1)
+    fig.update_yaxes(title_text="配置占比%", range=[7, 12.5], row=3, col=2)
+    fig.update_layout(
+        title="六大类资产技术指标与买卖触发带示意图（一类一策，不混用）",
+        height=880,
+        template="plotly_white",
+        margin=dict(t=75, b=40, l=60, r=30),
+        showlegend=False,
+    )
+    return fig
+
+
 def main() -> None:
     df = compute_asset_rows()
     fig_alloc = build_alloc_fig()
     fig_rr = build_risk_return_fig(df)
     fig_pos = build_position_fig(df)
+    fig_ind = build_indicator_guide_fig()
 
     # Playbook cards HTML
     cards_html = []
@@ -489,6 +561,29 @@ def main() -> None:
 <table>
   <tr><th>标的</th><th>所属操作类</th><th>360日回撤</th><th>偏离MA250</th><th>BB(20,2) %B</th><th>历史 CAGR / 最大回撤</th></tr>
   {deep_rows}
+</table>
+
+<h2>五、美元加息 / 降息周期对策略的影响与调节规则</h2>
+<div class="summary-box">
+  <b>宏观背景（基于 1982~2026 美联储 20 轮周期实测）</b>：2026-09-17 美联储已开启新一轮加息（<code>3.75% → 4.00%</code>）。历史统计显示并非“降息必涨、加息必跌”：<b>危机型急降息</b>（2001~2003、2007~2008、2019~2020）期间标普分别跌 <code>-27.6% / -39.9% / -19.2%</code>；<b>预防式降息</b>与<b>经济扩张期加息</b>多录得正收益。
+</div>
+<table>
+  <tr><th>策略 / 资产类别</th><th>受美元利率影响程度</th><th>美元加息周期动作（如当前）</th><th>美元降息周期动作</th></tr>
+  <tr><td>第6类·实物黄金 / 第5类·国内强周期 / S11·股债再平衡</td><td><b>低 / 几乎不受影响</b></td><td>按原有纪律机械执行（看国内产能与再平衡比例）</td><td>按原有纪律机械执行</td></tr>
+  <tr><td>S01 / S09·VIX 恐慌抄底信号</td><td><b>低（跨周期有效）</b></td><td>VIX≥27 / >35 触发后仍可分批接，注意拉长分批间距</td><td>危机式急降息切忌首日梭哈，必须拆成多笔越跌越买 DCA</td></tr>
+  <tr><td>第1类·美股核心 &amp; 成长 / 第2类·港股与消费 / S12·159915</td><td><b>高（估值与流动性敏感）</b></td><td>左侧档位后移至 <code>-18%~-35%</code>；反弹至 <code>MA200×1.12~1.15</code> 或比值 <code>&gt;0.60</code> 早兑现一半；子弹占比保持 ≥12%</td><td>预防式降息可让利润奔跑（如比值清仓线放宽至 <code>0.65~0.70</code>），逐步切回长久期成长与黄金</td></tr>
+</table>
+
+<h2>六、不同操作类别推荐的技术指标矩阵（不混用同一套指标）</h2>
+{fig_ind.to_html(full_html=False, include_plotlyjs=False)}
+<table>
+  <tr><th>操作类别</th><th>核心看什么指标</th><th>为什么不看其他指标</th></tr>
+  <tr><td><b>1 · 核心底仓 + 恐慌加仓</b></td><td>美股：<code>VIX + MA200 + 20日回撤</code><br>高股息：<code>MA250乖离率 + 120日回撤 + 股息率</code><br>159915：<code>创业板/中证红利比值</code></td><td>不用短线 KDJ/RSI 指导底仓，避免牛市震荡洗盘下车</td></tr>
+  <tr><td><b>2 · 成长/消费高抛低吸</b></td><td><code>180日/360日高点回撤</code> + <code>MA200/MA250 乖离率</code></td><td>长趋势牛股容易 RSI 长期超买钝化，必须靠大级别回撤与年线乖离做锚</td></tr>
+  <tr><td><b>3 · 低斜率估值波段</b></td><td><code>布林带 BB(20,2) %B</code> + <code>120日回撤</code> + <code>PB/PE分位</code></td><td>震荡区间内布林带下轨（%B&lt;10%）与上轨（%B&gt;90%）胜率最高</td></tr>
+  <tr><td><b>4 · 高波黄金坑短线</b></td><td><code>360日回撤(≤-45%)</code> + <code>BB(20,2)下轨</code> + <code>量能(放量杀跌→缩量止跌)</code> + <code>MA60压力</code></td><td>单看均线金叉会严重滞后，必须结合恐慌量能与 LOF 溢价率快进快出</td></tr>
+  <tr><td><b>5 · 强周期大波段</b></td><td><b>产业景气指标为主</b>（猪价/化工价/PB分位），技术面仅看 <code>360日回撤</code> 与 <code>MA120拐头</code></td><td>周期下行初期均线/布林带会反复发出假买点，必须等产业去产能信号</td></tr>
+  <tr><td><b>6 · 极端避险（实物黄金）</b></td><td>仅看 <code>10% 目标配置比例</code> 与大级别 <code>-15%+</code> 回撤补足</td><td>脱离短期技术波动，不对冲短期噪音</td></tr>
 </table>
 
 <p style="color:#64748b; font-size:12.5px; margin-top:28px;">免责声明：本报告基于历史后复权数据统计生成，仅作个人投资研究与纪律管理参考，不构成任何投资建议。</p>
