@@ -1,114 +1,76 @@
-# Panic Strategy — 恐慌抄底与仓位管理回测
+# Panic Strategy — 恐慌抄底与多策略仓位管理回测
 
-基于历史数据的 **恐慌抄底 / 仓位管理** 策略回测与可视化项目。支持美股与 A 股多标的，涵盖 Panic 混合、估值 DCA、网格、周期底手动等多种策略模式，并生成交互式 HTML 报告。
+基于历史行情与宏观利率数据的**恐慌抄底 / 仓位管理 / 周期验证**量化研究仓库。覆盖美股宽基、A 股指数/ETF 与行业龙头共 16 个核心标的，以及 14 个全球大类资产持有期热力图与宏观专项验证。
 
-## 功能概览
+## 文档导航
 
-- **多策略引擎**：Panic 混合、估值/周期 DCA、网格交易、周期底手动、买入持有基准
-- **多资产覆盖**：NASDAQ100、标普 500、沪深 300、科创 50 及 16 个 A 股/ETF 标的
-- **组合回测**：核心仓 (MA200) + 战术仓 + 储备 DCA，支持放宽规则对比
-- **可视化报告**：Plotly 交互图表，K 线、买卖点、权益曲线、规则对比
-- **执行清单**：可打印的交易执行清单，按策略分组
+- **[策略库](docs/策略库.md)**：仓库全部已实现策略档案（S01~S10，持续新增）
+- **[核心策略与实证结论](docs/策略与结论.md)**：策略回测表现、16 标的对比、VIX>35 与美联储周期实证结论
+- **[投资标的池](docs/投资标的池.md)**：个人自选股档案、代码/市场归属、历史数据状态与策略映射
+- **[项目文件与数据索引](docs/文件说明.md)**：核心引擎、脚本、报告、历史数据时间范围与数据源清单
+- **[AI 协作与研究规范](docs/AI_HANDOFF.md)**：新标的/新策略研究流程、数据更新与验证约定
 
-## 策略模式
+## 策略模式概览
 
 | 模式 | 代码 | 适用场景 |
-|------|------|----------|
-| Panic 混合 | `panic` | 美股/A 股高 Beta；75% 底仓 + 25% 战术 |
-| 估值 / 周期 DCA | `valuation` | 收息、能源、大宗；回撤分档加仓 |
-| 网格交易 | `grid` | 新消费震荡区间 |
-| 周期底手动 | `cycle_bottom` | 平时空仓，仅周期深跌分批买入 |
-| 买入持有 | `buy_hold` | 基准对比 |
-
-策略逻辑集中在 [`src/panic_strategy/strategy_modes.py`](src/panic_strategy/strategy_modes.py)，各标的推荐策略见 `ASSET_SPECS`。
+|---|---|---|
+| Panic 混合 | `panic` | 美股/A 股宽基与高 Beta 成长；75% 底仓 + 25% 战术 |
+| 估值 / 周期 DCA | `valuation` | 收息、能源、猪周期、大宗；回撤分档加仓 |
+| 网格交易 | `grid` | 震荡区间标的 |
+| 周期底手动 | `cycle_bottom` | 平时空仓，仅周期深跌分批买入（如温氏） |
+| 买入持有 | `buy_hold` | 对照基准 |
 
 ## 快速开始
 
-### 环境要求
+### 环境准备
 
-- Python 3.11+
-- Conda（推荐）
-
-### 安装
+本地可直接使用 `.venv/bin/python`（Python 3.11），或通过 Conda 创建环境：
 
 ```bash
-git clone <repo-url>
-cd my_panic_strategy
-
 conda env create -f environment.yml
 conda activate panic_strategy
 ```
 
-依赖：`pandas`、`numpy`、`matplotlib`、`plotly`、`akshare`。
-
 ### 更新数据
 
 ```bash
-python scripts/download_data.py
+python scripts/download_data.py             # A 股 / ETF（akshare）
+python scripts/download_vix_spx_history.py  # VIX + 标普500 全历史（CBOE）
+python scripts/download_macro_index_data.py # 联邦基金利率 + 美债收益率（FRED）+ 上证指数
 ```
 
 ### 运行回测与生成报告
 
 ```bash
-# 多策略模式对比报告（16 标的）
-python scripts/generate_multi_asset_strategy_modes_report.py
+# 控制台输出 16 标的 × 5 模式回测摘要
+PYTHONPATH=src .venv/bin/python -m panic_strategy.strategy_modes
 
-# 可打印交易执行清单
-python scripts/generate_multi_asset_execution_checklist.py
+# 生成主报告（输出到 report/）
+.venv/bin/python scripts/generate_multi_asset_strategy_modes_report.py
+.venv/bin/python scripts/generate_multi_asset_execution_checklist.py
+.venv/bin/python scripts/generate_global_asset_holding_period_heatmap_report.py
 
-# 控制台摘要
-PYTHONPATH=src python -m panic_strategy.strategy_modes
-
-# 其他报告
-python scripts/experiments/generate_nasdaq_dual_signal_report.py                  # → report/experiments/nasdaq_dual_signal_report.html
-python scripts/experiments/generate_nasdaq_portfolio_allocation_report.py        # → report/experiments/nasdaq_portfolio_allocation_report.html
-python scripts/experiments/compare_nasdaq_relaxed_entry_rules.py                # → report/experiments/nasdaq_relaxed_entry_rules_comparison.html
-python scripts/experiments/generate_four_etf_panic_weight_report.py             # → report/experiments/four_etf_panic_weight_report.html
-python scripts/generate_global_asset_holding_period_heatmap_report.py           # → report/global_asset_holding_period_heatmap_report.html
+# 运行专项实验（输出到 report/experiments/）
+.venv/bin/python scripts/experiments/backtest_vix35_panic_claim.py
+.venv/bin/python scripts/experiments/fed_rate_cycles_report.py
 ```
 
-报告输出到 [`report/`](report/) 目录，浏览器直接打开 HTML 文件即可。
+其余专项脚本及对应输出见 [`docs/文件说明.md`](docs/文件说明.md)。
 
 ## 项目结构
 
-```
-my_panic_strategy/
-├── historical_data/          # 历史 OHLCV CSV（UTF-8-BOM）
-├── report/                   # 生成的 HTML 报告
-├── src/panic_strategy/       # 核心策略与回测引擎
-├── scripts/                  # 数据下载、报告生成、规则对比脚本
-├── docs/                     # 文件索引与 AI 交接文档
+```text
+my_strategy/
+├── historical_data/      # 历史行情与宏观 CSV（UTF-8-BOM）
+├── heatmap_data/         # 全球资产热力图价格缓存与收益矩阵
+├── src/panic_strategy/   # 核心策略与回测引擎
+├── scripts/              # 数据下载、主报告与专项实验脚本
+├── report/               # 生成的静态 HTML / CSV / PNG 报告
+├── docs/                 # 策略结论、文件索引与 AI 协作规范
 ├── environment.yml
 └── README.md
 ```
 
-## 架构示意
-
-```
-historical_data/*.csv
-        ↓
-strategy_engine / portfolio_strategy / backtest_panic_strategy
-        ↓
-multi_asset_engine / strategy_modes
-        ↓
-scripts/generate_*.py  →  report/*.html
-```
-
-## 覆盖标的
-
-| 类别 | 标的 |
-|------|------|
-| 指数 / ETF | NASDAQ100、标普 500、沪深 300、科创 50、创业板 ETF |
-| 收息 / 周期 | 长江电力、牧原、温氏、中国海油、中国神华、紫金矿业 |
-| 高 Beta / 成长 | 宁德时代、比亚迪、东方财富 |
-| 新消费 | 东鹏饮料、珀莱雅 |
-
-完整列表与数据文件对应关系见 [`docs/文件说明.md`](docs/文件说明.md)。
-
 ## 免责声明
 
-本项目仅供 **学习与研究** 使用，不构成任何投资建议。历史回测结果不代表未来表现，实盘交易请自行评估风险。
-
-## License
-
-MIT（如无特殊说明，可按需补充）
+本项目仅供**学习与研究**使用，不构成任何投资建议。历史回测结果不代表未来表现，实盘交易请自行评估风险。
