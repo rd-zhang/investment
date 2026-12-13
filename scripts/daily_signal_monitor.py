@@ -265,6 +265,37 @@ def send_pushplus(token: str, title: str, content: str, topic: str = "") -> None
     print("PushPlus sent:", data)
 
 
+def send_wechat(webhook_url: str, title: str, content: str) -> None:
+    """Send Markdown message via WeCom (企业微信) group bot webhook (4096-byte limit)."""
+    full = f"## {title}\n{content}"
+    encoded = full.encode("utf-8")
+    if len(encoded) > 3950:
+        full = encoded[:3950].decode("utf-8", errors="ignore") + "\n\n*(内容过长已截断)*"
+    r = requests.post(webhook_url, json={"msgtype": "markdown", "markdown": {"content": full}}, timeout=15)
+    r.raise_for_status()
+    data = r.json()
+    if data.get("errcode") != 0:
+        raise RuntimeError(f"WeChat webhook error: {data}")
+    print("WeChat webhook sent:", data)
+
+
+def send_feishu(webhook_url: str, title: str, content: str) -> None:
+    """Send interactive Markdown card via Feishu (飞书) custom bot webhook."""
+    payload = {
+        "msg_type": "interactive",
+        "card": {
+            "header": {"title": {"tag": "plain_text", "content": title}, "template": "blue"},
+            "elements": [{"tag": "markdown", "content": content}],
+        },
+    }
+    r = requests.post(webhook_url, json=payload, timeout=15)
+    r.raise_for_status()
+    data = r.json()
+    if data.get("code", 0) != 0 and data.get("StatusCode", 0) != 0:
+        raise RuntimeError(f"Feishu webhook error: {data}")
+    print("Feishu webhook sent:", data)
+
+
 def format_markdown(signals: list[dict], new_keys: set[str], meta: dict) -> tuple[str, str]:
     buys = [s for s in signals if s["action"].startswith("BUY")]
     sells = [s for s in signals if s["action"] in ("SELL", "SELL_ALL", "TRIM")]
@@ -325,9 +356,16 @@ def main() -> None:
 
     token = os.getenv("PUSHPLUS_TOKEN", "").strip()
     topic = os.getenv("PUSHPLUS_TOPIC", "").strip()
-    if not token:
-        raise SystemExit("Missing PUSHPLUS_TOKEN environment variable.")
-    send_pushplus(token, title, md, topic=topic)
+    wechat_url = os.getenv("WECHAT_WEBHOOK_URL", "").strip()
+    feishu_url = os.getenv("FEISHU_WEBHOOK_URL", "").strip()
+    if not token and not wechat_url and not feishu_url:
+        raise SystemExit("Missing PUSHPLUS_TOKEN, WECHAT_WEBHOOK_URL, and FEISHU_WEBHOOK_URL.")
+    if token:
+        send_pushplus(token, title, md, topic=topic)
+    if wechat_url:
+        send_wechat(wechat_url, title, md)
+    if feishu_url:
+        send_feishu(feishu_url, title, md)
     _save_state(cur_state)
 
 
