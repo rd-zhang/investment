@@ -41,6 +41,7 @@ WATCHLIST: list[tuple[str, str, str, str]] = [
     ("600177", "雅戈尔", "ashare", "growth_swing"),
     ("159529", "标普消费ETF景顺", "etf", "growth_swing"),
     ("510300", "沪深300ETF", "etf", "value_band"),
+    ("515800", "中证800ETF", "etf", "value_band"),
     ("601985", "中国核电", "ashare", "value_band"),
     ("601166", "兴业银行", "ashare", "value_band"),
     ("600035", "楚天高速", "ashare", "value_band"),
@@ -109,11 +110,71 @@ def fetch_latest_vix() -> tuple[float, str]:
         return float(df["收盘"].iloc[-1]), str(df["日期"].iloc[-1])
 
 
+def fetch_index_pe_stats(lg_name: str) -> dict | None:
+    """Fetch latest PE-TTM and 10-year (~2430 trading days) percentile via akshare (optional)."""
+    try:
+        import akshare as ak  # type: ignore
+
+        pe = ak.stock_index_pe_lg(symbol=lg_name)
+        pe_col = "滚动市盈率" if "滚动市盈率" in pe.columns else pe.columns[2]
+        vals = pd.to_numeric(pe[pe_col], errors="coerce").dropna()
+        if len(vals) < 60:
+            return None
+        win = vals.tail(2430)
+        cur = float(vals.iloc[-1])
+        pct10 = float((win <= cur).mean() * 100.0)
+        return {"pe": round(cur, 2), "pct10": round(pct10, 1)}
+    except Exception:
+        return None
+
+
+def fetch_tencent_hfq_fallback(code: str, kind: str) -> pd.Series:
+    """Fetch recent ~3-5 years of daily closes from Tencent fqkline when local hfq CSV is missing."""
+    sym = _qt_symbol(code, kind)
+    rows: list[list] = []
+    for beg, end in [("2021-01-01", "2023-12-31"), ("2024-01-01", "2026-12-31")]:
+        r = requests.get(
+            "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+            params={"param": f"{sym},day,{beg},{end},640,hfq"},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=15,
+        )
+        r.raise_for_status()
+        item = r.json().get("data", {}).get(sym, {})
+        bars = item.get("hfqday") or item.get("day") or []
+        rows.extend(b[:6] for b in bars)
+    df = pd.DataFrame(rows, columns=["date", "open", "close", "high", "low", "volume"])
+    df["date"] = pd.to_datetime(df["date"])
+    return df.set_index("date")["close"].astype(float).sort_index().drop_duplicates()
+
+
+def fetch_csi800_monthly_ma50() -> tuple[float, float] | None:
+    """Fetch CSI 800 (sh000906) monthly closes and compute monthly MA50."""
+    try:
+        r = requests.get(
+            "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+            params={"param": "sh000906,month,,,60"},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=15,
+        )
+        r.raise_for_status()
+        bars = r.json().get("data", {}).get("sh000906", {}).get("month", [])
+        closes = [float(b[2]) for b in bars if len(b) >= 3]
+        if len(closes) < 50:
+            return None
+        return round(closes[-1], 2), round(float(np.mean(closes[-50:])), 2)
+    except Exception:
+        return None
+
+
 def load_hfq_series(code: str, kind: str) -> pd.Series:
     fname = f"{code}_hk_hfq.csv" if kind == "hk" else f"{code}_hfq.csv"
-    df = pd.read_csv(HFQ_DIR / fname, encoding="utf-8-sig")
-    df["date"] = pd.to_datetime(df["日期"])
-    return df.set_index("date")["收盘"].astype(float).sort_index()
+    path = HFQ_DIR / fname
+    if path.exists():
+        df = pd.read_csv(path, encoding="utf-8-sig")
+        df["date"] = pd.to_datetime(df["日期"])
+        return df.set_index("date")["收盘"].astype(float).sort_index()
+    return fetch_tencent_hfq_fallback(code, kind)
 
 
 def with_today_est(s: pd.Series, quote: dict | None, today_str: str) -> tuple[pd.Series, float]:
@@ -147,7 +208,34 @@ def evaluate_signals(today_str: str, force: bool = False) -> tuple[bool, list[di
         div_df = pd.read_csv(DATA_DIR / "csi_dividend_full.csv", encoding="utf-8-sig")
         cyb_div_ratio = float(cyb_df["收盘"].iloc[-1]) / float(div_df["收盘"].iloc[-1])
 
+    pe300 = fetch_index_pe_stats("沪深300")
+    pe800 = fetch_index_pe_stats("中证800")
+    csi800_m = fetch_csi800_monthly_ma50()
+
     signals: list[dict] = []
+
+    # S14: CSI 300 10Y PE 28 Rule
+    if pe300:
+        if pe300["pct10"] <= 20.0:
+            signals.append({"name": "沪深300ETF(510300)", "bucket": "3·28估值轮动(S14)", "action": "BUY_FULL", "label": "28法买入", "reason": f"沪深300 PE={pe300['pe']} (10年分位 {pe300['pct10']}% ≤ 20%)"})
+        elif pe300["pct10"] <= 25.0:
+            signals.append({"name": "沪深300ETF(510300)", "bucket": "3·28估值轮动(S14)", "action": "WATCH", "label": "低估预警", "reason": f"沪深300 10年PE分位 {pe300['pct10']}% 逼近 20% 买线"})
+        elif pe300["pct10"] >= 80.0:
+            signals.append({"name": "沪深300ETF(510300)", "bucket": "3·28估值轮动(S14)", "action": "SELL_ALL", "label": "28法清仓", "reason": f"沪深300 PE={pe300['pe']} (10年分位 {pe300['pct10']}% ≥ 80%)"})
+        elif pe300["pct10"] >= 75.0:
+            signals.append({"name": "沪深300ETF(510300)", "bucket": "3·28估值轮动(S14)", "action": "WATCH", "label": "高估警戒", "reason": f"沪深300 10年PE分位 {pe300['pct10']}% ≥ 75%，关注MA20滞涨"})
+
+    # S15: CSI 800 Monthly MA50 + PE
+    if csi800_m or pe800:
+        below_ma50 = bool(csi800_m and csi800_m[0] < csi800_m[1])
+        pe800_val = pe800["pe"] if pe800 else None
+        pe800_pct = pe800["pct10"] if pe800 else None
+        if (pe800_val is not None and pe800_val < 12.0) or (pe800_pct is not None and pe800_pct <= 20.0):
+            signals.append({"name": "中证800ETF(515800)", "bucket": "3·中证800估值(S15)", "action": "BUY_FULL", "label": "重仓布局", "reason": f"中证800 PE={pe800_val}(分位{pe800_pct}%), 月线MA50={csi800_m[1] if csi800_m else 'N/A'}"})
+        elif below_ma50 and (pe800_pct is None or pe800_pct <= 35.0):
+            signals.append({"name": "中证800ETF(515800)", "bucket": "3·中证800估值(S15)", "action": "BUY", "label": "破MA50分批建底仓", "reason": f"中证800={csi800_m[0]} < 月线MA50({csi800_m[1]}), PE={pe800_val}(分位{pe800_pct}%)"})
+        elif (pe800_val is not None and pe800_val >= 18.0) or (pe800_pct is not None and pe800_pct >= 75.0):
+            signals.append({"name": "中证800ETF(515800)", "bucket": "3·中证800估值(S15)", "action": "TRIM", "label": "高估滞涨止盈预警", "reason": f"中证800 PE={pe800_val}(分位{pe800_pct}%)"})
 
     # Special S12 rule for 159915
     if cyb_div_ratio < 0.35:
@@ -235,6 +323,9 @@ def evaluate_signals(today_str: str, force: bool = False) -> tuple[bool, list[di
         "vix": round(vix_val, 2),
         "vix_date": vix_date,
         "cyb_div_ratio": round(cyb_div_ratio, 4),
+        "pe300": pe300,
+        "pe800": pe800,
+        "csi800_m": csi800_m,
     }
     return True, signals, meta
 
@@ -302,9 +393,13 @@ def format_markdown(signals: list[dict], new_keys: set[str], meta: dict) -> tupl
     watches = [s for s in signals if s["action"] == "WATCH"]
 
     title = f"📊 {meta['date']} 量化信号: 买{len(buys)} / 卖{len(sells)} / 预警{len(watches)}"
+    pe300_str = f"{meta['pe300']['pe']}({meta['pe300']['pct10']}%)" if meta.get("pe300") else "N/A"
+    pe800_str = f"{meta['pe800']['pe']}({meta['pe800']['pct10']}%)" if meta.get("pe800") else "N/A"
+    ma50_str = f"{meta['csi800_m'][0]}/{meta['csi800_m'][1]}" if meta.get("csi800_m") else "N/A"
     lines = [
-        f"### {meta['date']} 14:00 量化信号扫描",
-        f"- **VIX**: `{meta['vix']}` ({meta['vix_date']}) | **创业板/红利比值**: `{meta['cyb_div_ratio']}` | **美元周期**: 加息期(偏严纪律)",
+        f"### {meta['date']} 量化信号扫描",
+        f"- **VIX**: `{meta['vix']}` ({meta['vix_date']}) | **创业板/红利比值**: `{meta['cyb_div_ratio']}` | **美元周期**: 加息期",
+        f"- **沪深300 PE(10Y分位)**: `{pe300_str}` | **中证800 PE(分位)**: `{pe800_str}` | **中证800/MA50**: `{ma50_str}`",
         "",
     ]
     for sec_title, items in [("🟢 买入 / 加仓信号", buys), ("🔴 卖出 / 止盈信号", sells), ("🟡 临界预警", watches)]:

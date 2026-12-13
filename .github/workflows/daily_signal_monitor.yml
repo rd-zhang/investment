@@ -46,7 +46,7 @@ jobs:
           python-version: "3.11"
 
       - name: 安装最小依赖
-        run: pip install pandas numpy requests
+        run: pip install pandas numpy requests akshare
 
       - name: 运行量化信号扫描并推送 PushPlus
         env:
