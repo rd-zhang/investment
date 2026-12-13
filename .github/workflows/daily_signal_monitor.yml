@@ -1,0 +1,62 @@
+name: 每日多时段量化信号监控
+
+on:
+  schedule:
+    # 周一至周五 北京时间 09:45 (UTC 01:45)：A/H早盘 + 隔夜美股VIX收盘
+    - cron: "45 1 * * 1-5"
+    # 周一至周五 北京时间 11:20 (UTC 03:20)：A股上午收盘前
+    - cron: "20 3 * * 1-5"
+    # 周一至周五 北京时间 14:40 (UTC 06:40)：A股尾盘下单前 20 分钟
+    - cron: "40 6 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      always_notify:
+        description: "即使无新增信号也推送测试消息"
+        required: false
+        default: true
+        type: boolean
+      force_run:
+        description: "跳过非交易日检查（周末/节假日测试用）"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: daily-signal-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 恢复信号状态缓存（防同一信号重复推送）
+        uses: actions/cache@v4
+        with:
+          path: historical_data/.monitor_state.json
+          key: monitor-state-${{ github.run_id }}
+          restore-keys: monitor-state-
+
+      - name: 设置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 安装最小依赖
+        run: pip install pandas numpy requests
+
+      - name: 运行量化信号扫描并推送 PushPlus
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PUSHPLUS_TOPIC: ${{ secrets.PUSHPLUS_TOPIC }}
+          ALWAYS_NOTIFY: ${{ github.event_name == 'workflow_dispatch' && inputs.always_notify || 'false' }}
+        run: |
+          FORCE_FLAG=""
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.force_run }}" = "true" ]; then
+            FORCE_FLAG="--force"
+          fi
+          python scripts/daily_signal_monitor.py $FORCE_FLAG
