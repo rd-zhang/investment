@@ -54,7 +54,7 @@ jobs:
           PUSHPLUS_TOPIC: ${{ secrets.PUSHPLUS_TOPIC }}
           WECHAT_WEBHOOK_URL: ${{ secrets.WECHAT_WEBHOOK_URL }}
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
-          ALWAYS_NOTIFY: ${{ github.event_name == 'workflow_dispatch' && inputs.always_notify || 'false' }}
+          ALWAYS_NOTIFY: ${{ (github.event_name == 'workflow_dispatch' && inputs.always_notify) || (github.event_name == 'schedule' && github.event.schedule == '40 6 * * 1-5') || 'false' }}
         run: |
           FORCE_FLAG=""
           if [ "${{ github.event_name == 'workflow_dispatch' && inputs.force_run }}" = "true" ]; then
